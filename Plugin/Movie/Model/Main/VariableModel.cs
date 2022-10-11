@@ -1,5 +1,15 @@
-﻿namespace UniTASPlugin.Movie.Model.Main;
+﻿using UniTASPlugin.Movie.Model.Main.ValueTypes;
 
-public class VariableModel
+namespace UniTASPlugin.Movie.Model.Main;
+
+public class VariableModel<TRet> : IReturnable<TRet>
+where TRet : IValueType
 {
+    public string Name { get; }
+    private readonly TRet _value;
+
+    public TRet GetReturn()
+    {
+        return _value;
+    }
 }
