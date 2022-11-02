@@ -8,7 +8,7 @@
 // </auto-generated>
 //------------------------------------------------------------------------------
 
-// Generated from MovieScriptDefaultGrammer.g4 by ANTLR 4.11.1
+// Generated from MovieScriptDefaultGrammar.g4 by ANTLR 4.11.1
 
 // Unreachable code detected
 #pragma warning disable 0162
@@ -105,7 +105,7 @@ public partial class MovieScriptDefaultGrammerLexer : Lexer {
 		}
 	}
 
-	public override string GrammarFileName { get { return "MovieScriptDefaultGrammer.g4"; } }
+	public override string GrammarFileName { get { return "MovieScriptDefaultGrammar.g4"; } }
 
 	public override string[] RuleNames { get { return ruleNames; } }
 
