@@ -5,6 +5,7 @@ using System.Reflection;
 using System.Text;
 using HarmonyLib;
 using UniTASPlugin.Patches.PatchGroups;
+using FileSystem = UniTASPlugin.GameEnvironment.InnerState.FileSystem.FileSystemManager;
 
 namespace UniTASPlugin.Patches.Modules.FileSystemControlModules.FilePatchModule;
 
@@ -57,14 +58,15 @@ public partial class PathPatchModule
                 });
             }
 
-            private static bool Prefix( /*string path, int numBufferChars, StringBuilder buffer,
-                ref IntPtr lpFilePartOrNull, */ ref int __result)
+            private static bool Prefix(string path, StringBuilder buffer, /*int numBufferChars, 
+                ref IntPtr lpFilePartOrNull,*/ ref int __result)
             {
                 var rev = ReverseInvokerFactory.GetReverseInvoker();
                 if (rev.Invoking) return true;
 
-                // TODO implement this
-                __result = 0;
+                var newPath = FileSystem.PathToWindows(path);
+                buffer.Append(newPath);
+                __result = newPath.Length;
 
                 return false;
             }
