@@ -11,14 +11,27 @@ namespace UniTAS.Patcher.Implementations.Movie.Engine.Modules;
 public class Controller : EngineMethodClass
 {
     private readonly IAxisStateEnvLegacySystem _axisStateEnvLegacySystem;
-    private readonly IButtonStateEnvLegacySystem _buttonStateEnvLegacySystem;
+
+    private uint _controllerCount;
+
+    // TODO controller max count depends on unity version
+    private const uint MAX_CONTROLLER_COUNT = 4;
 
     [MoonSharpHidden]
-    public Controller(IAxisStateEnvLegacySystem axisStateEnvLegacySystem,
-        IButtonStateEnvLegacySystem buttonStateEnvLegacySystem)
+    public Controller(IAxisStateEnvLegacySystem axisStateEnvLegacySystem)
     {
         _axisStateEnvLegacySystem = axisStateEnvLegacySystem;
-        _buttonStateEnvLegacySystem = buttonStateEnvLegacySystem;
+    }
+
+    public ControllerInstance Add_player()
+    {
+        if (_controllerCount >= MAX_CONTROLLER_COUNT)
+        {
+            return null;
+        }
+
+        _controllerCount += 1;
+        return new(_axisStateEnvLegacySystem, _controllerCount);
     }
 
     public void X_axis(float value)
@@ -45,18 +58,34 @@ public class Controller : EngineMethodClass
         _axisStateEnvLegacySystem.SetAxis(axisChoice, value);
     }
 
-    public void Hold(string button)
+    public void Hold(int button)
     {
-        _buttonStateEnvLegacySystem.Hold(button);
+        if (!VerifyHoldButton(button))
+        {
+            return;
+        }
+
+        _axisStateEnvLegacySystem.KeyDown(GetButtonChoice(button), JoyNum.AllJoysticks);
     }
 
-    public void Release(string button)
+    public void Release(int button)
     {
-        _buttonStateEnvLegacySystem.Release(button);
+        if (!VerifyHoldButton(button))
+        {
+            return;
+        }
+
+        _axisStateEnvLegacySystem.KeyUp(GetButtonChoice(button), JoyNum.AllJoysticks);
     }
 
-    public void Clear_buttons()
+    private static bool VerifyHoldButton(int button)
     {
-        _buttonStateEnvLegacySystem.Clear();
+        // 0..=19 are the only valid values
+        return button is >= 0 and <= 19;
+    }
+
+    private static string GetButtonChoice(int button)
+    {
+        return $"joystick button {button}";
     }
 }
